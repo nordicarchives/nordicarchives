@@ -5,11 +5,10 @@ const session = require('express-session');
 const SQLiteStore = require('connect-sqlite3')(session);
 const { initDatabase } = require('./db/init');
 const indexRoutes = require('./routes/index');
-const authRoutes = require('./routes/auth');
-const portalRoutes = require('./routes/portal');
-const adminRoutes = require('./routes/admin');
 
 const app = express();
+
+const vaultkey = "nordicvault42secret"
 
 app.disable('x-powered-by');
 app.set('view engine', 'ejs');
@@ -21,7 +20,7 @@ app.get('/favicon.ico', (req, res) => {
   res.status(204).end();
 });
 
-const sessionSecret = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
+const sessionSecret = process.env.SESSION_SECRET;
 
 app.use(
   session({
@@ -49,11 +48,6 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use('/', indexRoutes);
-app.use('/', authRoutes);
-app.use('/portal', portalRoutes);
-app.use('/admin', adminRoutes);
-
 app.use((req, res) => {
   res.status(404).render('pages/not-found', {
     title: 'Page Not Found'
@@ -64,7 +58,7 @@ initDatabase().catch((err) => {
   console.error('Database initialization failed:', err);
 });
 
-const port = process.env.PORT || 3000;
+const port = process.env.PORT;
 app.listen(port, () => {
-  console.log(`Nordic Archive portal listening on port ${port}`);
+  console.log(`Nordic Archive Vault Live`);
 });
